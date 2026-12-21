@@ -1,0 +1,9 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  stage-1:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: bash scripts/smoke-test.sh

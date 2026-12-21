@@ -1,0 +1,9 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+body { margin: 0; }
+main { max-width: 28rem; margin: 4rem auto; padding: 0 1.25rem; }
+h1 { margin: 0; letter-spacing: 0.04em; }
+dl div { display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #8886; }
+dd { margin: 0; font-weight: 600; }
+dd.ok { color: light-dark(#176b3a, #6fd69a); }
+dd.down { color: light-dark(#a32020, #ff8a8a); }
+button { font: inherit; padding: 0.5rem 1rem; }
