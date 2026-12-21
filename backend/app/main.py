@@ -1,12 +1,21 @@
 import logging
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import database
 
 logger = logging.getLogger("uvicorn.error")
-app = FastAPI(title="NEXUS API", version="0.1.0")
+app = FastAPI(title="NEXUS API", version="0.2.0")
+
+
+@app.exception_handler(RequestValidationError)
+def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
+    # FastAPI's default response echoes the input, which would include passwords.
+    detail = [{"loc": e["loc"], "msg": e["msg"]} for e in error.errors()]
+    return JSONResponse({"detail": detail}, status_code=422)
 
 
 @app.get("/health")
