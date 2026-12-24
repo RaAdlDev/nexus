@@ -1,5 +1,6 @@
 import os
 
+
 os.environ["DB_NAME"] = "nexus_test"
 os.environ.setdefault("JWT_SECRET", "test-only-secret-that-is-at-least-32-characters")
 
@@ -19,6 +20,7 @@ alembic_config = Config(os.path.join(os.path.dirname(__file__), "..", "alembic.i
 
 @pytest.fixture(scope="session")
 def database():
+
     admin = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
     with admin.connect() as connection:
         if not connection.scalar(text("SELECT 1 FROM pg_database WHERE datname = 'nexus_test'")):
