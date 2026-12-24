@@ -1,12 +1,12 @@
 # NEXUS
 
-Adaptive learning platform. Current stage: **1, project setup**.
+Adaptive learning platform. Current stage: **2, database and authentication**.
 
 ## Requirements
 Git, and Docker with Docker Compose v2 (Docker Desktop on Windows or macOS).
 
 ## Start
-    cp .env.example .env        # then change DB_PASSWORD
+    cp .env.example .env        # then set DB_PASSWORD and JWT_SECRET
     docker compose up --build
 
 | What | Address |
@@ -26,9 +26,25 @@ PostgreSQL applies `DB_PASSWORD` only when the database volume is first created.
     docker compose exec api pytest
     docker compose exec frontend npm test
 
-Full Stage 1 check (stop the stack first; on Windows use Git Bash or WSL):
+Full check (stop the stack first; on Windows use Git Bash or WSL):
 
     bash scripts/smoke-test.sh
+
+## Accounts
+Anyone can register as a student at http://localhost:5173/register. Teachers are created by an administrator:
+
+    docker compose exec api python -m app.cli teacher@school.org "Full Name"
+
+Access tokens last 15 minutes and stay in browser memory. A 7-day, single-use refresh token is kept in an HttpOnly cookie.
+
+## Database changes
+Migrations run when the API starts. After changing models:
+
+    docker compose exec api alembic revision --autogenerate -m "describe change"
+    docker compose cp api:/srv/alembic/versions/. backend/alembic/versions/
+
+## Before production
+Set `cookie_secure` (env `COOKIE_SECURE=true`) behind HTTPS and add login rate limiting.
 
 ## Conventions
 `/health` and `/ready` sit at the root. Feature endpoints will use `/api/v1`.
