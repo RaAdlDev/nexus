@@ -7,3 +7,9 @@ dd { margin: 0; font-weight: 600; }
 dd.ok { color: light-dark(#176b3a, #6fd69a); }
 dd.down { color: light-dark(#a32020, #ff8a8a); }
 button { font: inherit; padding: 0.5rem 1rem; }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; max-width: 28rem; margin: 0 auto; padding: 1rem 1.25rem; }
+nav button { margin-left: auto; }
+main { margin-top: 2rem; }
+label { display: block; margin: 0.75rem 0; }
+input { display: block; box-sizing: border-box; width: 100%; font: inherit; padding: 0.5rem; }
+[role="alert"] { color: light-dark(#a32020, #ff8a8a); }
