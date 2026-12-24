@@ -12,6 +12,7 @@ class Subject(Base):
     id: Mapped[uuid.UUID] = pk()
     slug: Mapped[str] = mapped_column(String(50), unique=True)
     name: Mapped[str] = mapped_column(String(100))
+    position: Mapped[int] = mapped_column(default=0, server_default="0")
     topics: Mapped[list["Topic"]] = relationship(back_populates="subject")
 
 
@@ -35,6 +36,7 @@ class Skill(Base):
     slug: Mapped[str] = mapped_column(String(100), unique=True)
     name: Mapped[str] = mapped_column(String(150))
     description: Mapped[str] = mapped_column(Text, default="")
+    position: Mapped[int] = mapped_column(default=0, server_default="0")
     topic: Mapped[Topic] = relationship(back_populates="skills")
     prerequisites: Mapped[list["Skill"]] = relationship(
         secondary="skill_prerequisites",
