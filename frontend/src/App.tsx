@@ -1,47 +1,54 @@
-import { useCallback, useEffect, useState } from "react";
-import { apiGet } from "./services/api-client";
+import { useState } from "react";
+import { BrowserRouter, Link, Route, Routes } from "react-router";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { AuthProvider, useAuth } from "./hooks/useAuth";
+import AuthPage from "./pages/AuthPage";
+import HomePage from "./pages/HomePage";
+import StatusPage from "./pages/StatusPage";
+import * as authService from "./services/auth-service";
 
-type Status = "checking" | "ok" | "down";
+function Navigation() {
+  const { user, setUser } = useAuth();
+  const [failed, setFailed] = useState(false);
 
-const label: Record<Status, string> = { checking: "Checking", ok: "Connected", down: "Unavailable" };
-
-const probe = (path: string): Promise<Status> =>
-  apiGet(path).then(
-    () => "ok" as const,
-    () => "down" as const,
-  );
-
-export default function App() {
-  const [api, setApi] = useState<Status>("checking");
-  const [db, setDb] = useState<Status>("checking");
-
-  const check = useCallback(async () => {
-    setApi("checking");
-    setDb("checking");
-    await Promise.all([probe("/health").then(setApi), probe("/ready").then(setDb)]);
-  }, []);
-
-  useEffect(() => {
-    void check();
-  }, [check]);
+  // Stay signed in on screen if the server could not end the session.
+  const logout = () =>
+    authService.logout().then(
+      () => {
+        setFailed(false);
+        setUser(null);
+      },
+      () => setFailed(true),
+    );
 
   return (
-    <main>
-      <h1>NEXUS</h1>
-      <p>Connection status for your development environment.</p>
-      <dl aria-live="polite">
-        <div>
-          <dt>API</dt>
-          <dd className={api}>{label[api]}</dd>
-        </div>
-        <div>
-          <dt>Database</dt>
-          <dd className={db}>{label[db]}</dd>
-        </div>
-      </dl>
-      <button onClick={() => void check()} disabled={api === "checking" || db === "checking"}>
-        Check again
-      </button>
-    </main>
+    <nav>
+      <strong>NEXUS</strong>
+      <Link to="/">Home</Link>
+      <Link to="/status">Status</Link>
+      {user && <button onClick={logout}>Log out</button>}
+      {failed && <span role="alert">Could not log out. Try again.</span>}
+    </nav>
   );
 }
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Navigation />
+        <main>
+          <Routes>
+            <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+            <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+            <Route path="/status" element={<StatusPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="*" element={<HomePage />} />
+            </Route>
+          </Routes>
+        </main>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+

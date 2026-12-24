@@ -9,3 +9,4 @@ export default defineConfig({
   server: { proxy: { "/api": target, "/health": target, "/ready": target } },
   test: { environment: "jsdom" },
 });
+

@@ -6,3 +6,4 @@ COPY . .
 RUN chown -R node:node /srv
 USER node
 CMD ["npm", "run", "dev"]
+
