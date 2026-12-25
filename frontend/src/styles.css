@@ -13,3 +13,7 @@ main { margin-top: 2rem; }
 label { display: block; margin: 0.75rem 0; }
 input { display: block; box-sizing: border-box; width: 100%; font: inherit; padding: 0.5rem; }
 [role="alert"] { color: light-dark(#a32020, #ff8a8a); }
+main { max-width: 36rem; }
+nav { max-width: 36rem; }
+li { margin: 0.35rem 0; }
+section h2 { margin-bottom: 0.25rem; }
