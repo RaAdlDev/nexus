@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = Field(min_length=32)
     access_token_minutes: int = 15
     refresh_token_days: int = 7
-    cookie_secure: bool = False  # must be True in production (HTTPS)
+    cookie_secure: bool = False  
 
 
 settings = Settings()

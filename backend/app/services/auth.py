@@ -19,7 +19,7 @@ def register(db: Session, email: str, password: str, full_name: str, role: str =
     db.add(user)
     try:
         db.commit()
-    except IntegrityError as error:  # the unique constraint also covers simultaneous requests
+    except IntegrityError as error:  
         db.rollback()
         raise EmailTaken from error
     return user
