@@ -1,6 +1,6 @@
 # NEXUS
 
-Adaptive learning platform. Current stage: **2, database and authentication**.
+Adaptive learning platform. Current stage: **3, curriculum**.
 
 ## Requirements
 Git, and Docker with Docker Compose v2 (Docker Desktop on Windows or macOS).
@@ -36,6 +36,13 @@ Anyone can register as a student at http://localhost:5173/register. Teachers are
     docker compose exec api python -m app.cli teacher@school.org "Full Name"
 
 Access tokens last 15 minutes and stay in browser memory. A 7-day, single-use refresh token is kept in an HttpOnly cookie.
+
+## Curriculum
+Load the starting curriculum (mathematics, physics, chemistry) once after the first start. It is safe to repeat:
+
+    docker compose exec api python -m app.seed
+
+The skills and prerequisites are in `backend/app/curriculum_data.py`. The prerequisites are a first draft: have subject teachers review them. The seed adds and updates but never deletes. Circular prerequisites are rejected.
 
 ## Database changes
 Migrations run when the API starts. After changing models:
