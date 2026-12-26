@@ -1,4 +1,4 @@
-
+"""Create a teacher account: python -m app.cli teacher@school.org "Full Name" """
 import sys
 from getpass import getpass
 
