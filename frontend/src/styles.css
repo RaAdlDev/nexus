@@ -17,3 +17,8 @@ main { max-width: 36rem; }
 nav { max-width: 36rem; }
 li { margin: 0.35rem 0; }
 section h2 { margin-bottom: 0.25rem; }
+.choice { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; border: 1px solid #8886; border-radius: 6px; margin: 0.5rem 0; }
+.choice input { width: auto; }
+.prompt { font-size: 1.2rem; }
+.pager { display: flex; justify-content: space-between; margin-top: 1.5rem; }
+fieldset { border: 0; padding: 0; margin: 1rem 0; }

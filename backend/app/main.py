@@ -6,12 +6,13 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import database
-from app.api import auth, curriculum
+from app.api import auth, curriculum, questions
 
 logger = logging.getLogger("uvicorn.error")
-app = FastAPI(title="NEXUS API", version="0.3.0")
+app = FastAPI(title="NEXUS API", version="0.4.0")
 app.include_router(auth.router)
 app.include_router(curriculum.router)
+app.include_router(questions.router)
 
 
 @app.exception_handler(RequestValidationError)
