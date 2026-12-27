@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, ForeignKey, ForeignKeyConstraint, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, String, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,13 +15,19 @@ def user_fk() -> Mapped[uuid.UUID]:
 
 class DiagnosticSession(Base):
     __tablename__ = "diagnostic_sessions"
-    __table_args__ = (CheckConstraint("status IN ('in_progress', 'completed')", name="status"),)
+    __table_args__ = (
+        CheckConstraint("status IN ('in_progress', 'completed')", name="status"),
+
+        Index("uq_diagnostic_sessions_one_active", "user_id", "target_skill_id", unique=True,
+              postgresql_where=text("status = 'in_progress'")),
+    )
 
     id: Mapped[uuid.UUID] = pk()
     user_id: Mapped[uuid.UUID] = user_fk()
     target_skill_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("skills.id"))
     status: Mapped[str] = mapped_column(String(20), default="in_progress")
-    result: Mapped[dict | None] = mapped_column(JSONB)  # summary; attempts are the source of truth
+    plan: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")  
+    result: Mapped[dict | None] = mapped_column(JSONB)  
     created_at: Mapped[datetime] = created()
     completed_at: Mapped[datetime | None]
 
@@ -30,6 +36,7 @@ class AnswerAttempt(Base):
     __tablename__ = "answer_attempts"
     __table_args__ = (
         UniqueConstraint("session_id", "question_id"),  # no duplicate answers in a session
+        UniqueConstraint("session_id", "position"),
         # The selected option must belong to the answered question.
         ForeignKeyConstraint(
             ["selected_option_id", "question_id"], ["question_options.id", "question_options.question_id"]
@@ -44,6 +51,8 @@ class AnswerAttempt(Base):
     )
     selected_option_id: Mapped[uuid.UUID | None]
     numeric_response: Mapped[Decimal | None]
+    unit_response: Mapped[str | None] = mapped_column(String(30))
+    position: Mapped[int | None] 
     is_correct: Mapped[bool]
     submitted_at: Mapped[datetime] = created()
 
