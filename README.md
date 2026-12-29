@@ -1,9 +1,9 @@
 # NEXUS
 
-Adaptive learning platform. Current stage: **4, question bank**.
+Adaptive learning platform. Current stage: **5, diagnostic engine**.
 
 ## Requirements
-Git, and Docker with Docker Compose v2 (Docker Desktop on Windows or macOS).
+Git, and Docker with Docker Compose v2 .
 
 ## Start
     cp .env.example .env        # then set DB_PASSWORD and JWT_SECRET
@@ -52,6 +52,20 @@ Sample questions for the distributive property are in `backend/app/question_data
 - Students never receive correct answers, feedback or misconception codes before answering. Confirmation questions are hidden from students.
 - A question that students have answered cannot have its answers changed. Create a new question instead.
 - `POST /api/v1/questions/{id}/check` marks an answer and records nothing. Recorded attempts arrive with the diagnostic and practice stages.
+
+## Diagnostic assessment
+A student starts a diagnostic from a skill page ("Check what I know"). NEXUS assesses that skill and every skill it depends on, prerequisites first.
+
+- **3 questions per skill to start.** If all 3 are right or all 3 are wrong, the skill is settled.
+- **Mixed results mean more investigation:** up to **5 questions per skill**, stopping early once the result can no longer change.
+- **Levels:** 80% or more correct is "demonstrated", 40% or less is "needs attention", in between is "developing".
+- **Follow-up question:** when 2 or more wrong answers in a skill point to the same misconception family, a simpler confirmation question is added (it does not count towards the 3 to 5). A correct answer suggests the difficulty is with algebraic expressions. A wrong answer suggests it starts earlier.
+- **Not assessed:** a skill with fewer than 3 diagnostic questions is reported as "not assessed". NEXUS never guesses.
+- Students do not see whether answers are right until the results page. Questions and their order are fixed when the assessment starts. Unfinished assessments can be resumed.
+
+The numbers are settings, with these defaults: `DIAGNOSTIC_INITIAL_QUESTIONS=3`, `DIAGNOSTIC_MAX_QUESTIONS=5`, `DIAGNOSTIC_DEMONSTRATED_ACCURACY=0.8`, `DIAGNOSTIC_ATTENTION_ACCURACY=0.4`, `DIAGNOSTIC_MISCONCEPTION_TRIGGER=2`. An assessment keeps the values it started with.
+
+Each skill needs at least 3 questions (ideally 5, plus a confirmation question for each misconception family you want to confirm) before it can be assessed. Only the distributive property has questions so far.
 
 ## Database changes
 Migrations run when the API starts. After changing models:
