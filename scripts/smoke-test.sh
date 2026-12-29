@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Acceptance test for Stages 1 to 4. Uses its own project and volume, so development data is untouched.
+# Acceptance test for Stages 1 to 5. Uses its own project and volume, so development data is untouched.
 # Stop the development stack first: both use ports 8000 and 5173.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,6 +30,8 @@ skill_id=$(sql "SELECT id FROM skills WHERE slug = 'distributive_property'")
 questions=$(curl -fsS -H "Authorization: Bearer $token" $curriculum/skills/$skill_id/questions)
 test "$(echo "$questions" | grep -o '"prompt"' | wc -l)" = 5
 ! echo "$questions" | grep -qiE 'is_correct|misconception|feedback|explanation'
+# A complete diagnostic, answered through the API.
+dc exec -T -e SKILL_ID="$skill_id" api python - < scripts/diagnostic_smoke.py
 dc exec -T api pytest -q -p no:cacheprovider
 dc exec -T frontend npm test
 

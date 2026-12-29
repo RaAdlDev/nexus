@@ -22,3 +22,5 @@ section h2 { margin-bottom: 0.25rem; }
 .prompt { font-size: 1.2rem; }
 .pager { display: flex; justify-content: space-between; margin-top: 1.5rem; }
 fieldset { border: 0; padding: 0; margin: 1rem 0; }
+ul.plain { list-style: none; padding: 0; }
+progress { width: 100%; }

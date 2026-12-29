@@ -4,6 +4,8 @@ import { BrowserRouter, Link, Route, Routes } from "react-router";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import AuthPage from "./pages/AuthPage";
+import DiagnosticPage from "./pages/DiagnosticPage";
+import DiagnosticResultPage from "./pages/DiagnosticResultPage";
 import HomePage from "./pages/HomePage";
 import QuestionsPage from "./pages/QuestionsPage";
 import SkillPage from "./pages/SkillPage";
@@ -23,7 +25,7 @@ function Navigation() {
     authService.logout().then(
       () => {
         setFailed(false);
-        queryClient.clear();
+        queryClient.clear(); 
         setUser(null);
       },
       () => setFailed(true),
@@ -41,14 +43,16 @@ function Navigation() {
   );
 }
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-   
-    queries: { retry: (count, error) => !(error instanceof ApiError && error.status < 500) && count < 2 },
-  },
-});
+const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+     
+      queries: { retry: (count, error) => !(error instanceof ApiError && error.status < 500) && count < 2 },
+    },
+  });
 
 export default function App() {
+  const [queryClient] = useState(createQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
@@ -63,6 +67,8 @@ export default function App() {
                 <Route path="/subjects" element={<SubjectsPage />} />
                 <Route path="/subjects/:subjectId" element={<SubjectPage />} />
                 <Route path="/skills/:skillId" element={<SkillPage />} />
+              <Route path="/diagnostics/:id" element={<DiagnosticPage />} />
+              <Route path="/diagnostics/:id/result" element={<DiagnosticResultPage />} />
               <Route path="/skills/:skillId/questions" element={<QuestionsPage />} />
                 <Route path="*" element={<HomePage />} />
               </Route>
