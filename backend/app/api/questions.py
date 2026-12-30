@@ -17,6 +17,7 @@ Teacher = Depends(require_role("teacher"))
 
 
 def get_visible(db: Db, question_id: uuid.UUID, user: User) -> Question:
+    
     question = questions.load(db, question_id)
     if question is None or (user.role == "student" and question.role == "confirmation"):
         raise HTTPException(404, "Question not found")
@@ -70,6 +71,7 @@ def update_question(question_id: uuid.UUID, patch: QuestionUpdate, db: Db):
 
 @router.post("/questions/{question_id}/check", response_model=AnswerCheck)
 def check_answer(question_id: uuid.UUID, answer: AnswerIn, db: Db, user: CurrentUser):
+   
     question = get_visible(db, question_id, user)
     try:
         result = evaluate(question, answer)

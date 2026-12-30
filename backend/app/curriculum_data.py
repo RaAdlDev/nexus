@@ -1,7 +1,5 @@
-"""Initial curriculum. Prerequisites are a DRAFT: subject teachers should review them.
 
-Each skill is (slug, name, description, [slugs of required skills]).
-"""
+RENAMED_SKILLS = {"fractions": "fraction_operations"}
 
 CURRICULUM = [
     {
@@ -11,26 +9,26 @@ CURRICULUM = [
             "Arithmetic": [
                 ("integer_operations", "Integer operations",
                  "Add, subtract, multiply and divide positive and negative whole numbers.", []),
-                ("fractions", "Fractions",
-                 "Understand, compare and calculate with fractions.", ["integer_operations"]),
+                ("fraction_operations", "Fraction operations",
+                 "Add, subtract, multiply and divide fractions.", ["integer_operations"]),
                 ("percentages", "Percentages",
-                 "Express and calculate parts of a whole as percentages.", ["fractions"]),
+                 "Express and calculate parts of a whole as percentages.", ["fraction_operations"]),
             ],
             "Algebra": [
                 ("variables", "Variables",
                  "Use letters to represent unknown or changing quantities.", ["integer_operations"]),
                 ("combining_like_terms", "Combining like terms",
-                 "Simplify expressions such as 3x + 2x - 4 + 1.", ["variables", "integer_operations"]),
+                 "Simplify expressions such as 3x + 2x - 4 + 1.", ["integer_operations"]),
                 ("distributive_property", "Distributive property",
                  "Multiply a number across every term in parentheses, as in 2(x + 5) = 2x + 10.",
-                 ["variables", "integer_operations"]),
+                 ["integer_operations"]),
                 ("inverse_operations", "Inverse operations",
                  "Undo addition with subtraction and multiplication with division.", ["integer_operations"]),
                 ("linear_equations", "Linear equations",
-                 "Solve equations such as 3x + 2 = 11.", ["variables", "inverse_operations"]),
+                 "Solve equations such as 3x + 2 = 11.", ["combining_like_terms", "inverse_operations"]),
                 ("multi_step_equations", "Multi-step equations",
                  "Solve equations that need several steps, such as 2(x + 5) - 3 = 3x - 1.",
-                 ["distributive_property", "combining_like_terms", "inverse_operations"]),
+                 ["distributive_property", "linear_equations"]),
                 ("factoring", "Factoring",
                  "Rewrite an expression as a product of simpler expressions.", ["distributive_property"]),
                 ("quadratic_equations", "Quadratic equations",
