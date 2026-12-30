@@ -1,11 +1,8 @@
-"""Sample question bank for the distributive property. Questions and feedback are a DRAFT for teacher review.
 
-
-"""
 
 SKILL = "distributive_property"
 
-
+# code: (family, description). A family groups related misconceptions.
 NOT_EVERY_TERM, SIGN, OPERATION = "not_applied_to_every_term", "sign_handling", "operation_confusion"
 MISCONCEPTIONS = {
     "incomplete_distribution": (NOT_EVERY_TERM, "Applies the outside factor to only one of the terms inside the parentheses."),
@@ -92,7 +89,8 @@ QUESTIONS = [
         ],
     },
     {
-
+        # Given after repeated answers that do not distribute to every term (Stage 5 decides when).
+        # A correct answer here suggests the difficulty is with algebraic expressions, not with the arithmetic.
         "code": "dist-confirm-01", "role": "confirmation", "confirms_family": NOT_EVERY_TERM, "difficulty": 1,
         "prompt": r"Calculate \(2(3+4)\).",
         "explanation": r"\(3+4 = 7\) and \(2 \cdot 7 = 14\). Distributing gives the same result: \(2 \cdot 3 + 2 \cdot 4 = 6 + 8 = 14\).",
@@ -105,6 +103,22 @@ QUESTIONS = [
              "Adds all the numbers instead of multiplying.", ["multiplication_addition_confusion"]),
             (r"\(24\)", False, "The 3 and 4 are added inside the parentheses, not multiplied by each other.",
              "Multiplies all three numbers together instead of multiplying the outside number by the sum.", ["all_terms_multiplied"]),
+        ],
+    },
+    {
+        # Confirms the sign family with plain numbers.
+        "code": "dist-confirm-02", "role": "confirmation", "confirms_family": SIGN, "difficulty": 1,
+        "prompt": r"Calculate \(3(5-2)\).",
+        "explanation": r"\(5-2 = 3\) and \(3 \cdot 3 = 9\). Distributing gives the same result: \(3 \cdot 5 - 3 \cdot 2 = 15 - 6 = 9\).",
+        "hints": [r"Work out the parentheses first, or multiply 3 by each number and keep the subtraction."],
+        "options": [
+            (r"\(13\)", False, "The 3 was multiplied by 5 but not by 2. It multiplies both numbers.",
+             "Multiplies the first number but leaves the second unchanged.", ["incomplete_distribution"]),
+            (r"\(9\)", True, "", "", []),
+            (r"\(21\)", False, r"The subtraction stays a subtraction: \(3 \cdot 2\) is taken away, not added.",
+             "Changes the subtraction into addition when distributing.", ["sign_handling_error"]),
+            (r"\(6\)", False, "The 3 multiplies the numbers; it is not added to them.",
+             "Adds all the numbers instead of multiplying.", ["multiplication_addition_confusion"]),
         ],
     },
 ]
