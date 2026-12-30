@@ -63,6 +63,7 @@ def get_skill(skill_id: uuid.UUID, db: Db):
 
 @router.get("/skills/{skill_id}/prerequisites", response_model=list[SkillOut])
 def get_prerequisites(skill_id: uuid.UUID, db: Db, transitive: bool = False):
+
     found(db.get(Skill, skill_id), "Skill")
     if transitive:
         return curriculum.all_prerequisites(db, skill_id)

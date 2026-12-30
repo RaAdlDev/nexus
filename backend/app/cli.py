@@ -1,4 +1,5 @@
 """Create a teacher account: python -m app.cli teacher@school.org "Full Name" """
+
 import sys
 from getpass import getpass
 
@@ -8,8 +9,6 @@ from sqlalchemy.orm import Session
 from app.database import engine
 from app.schemas.auth import RegisterRequest
 from app.services import auth
-
-
 
 
 def main() -> None:
