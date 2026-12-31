@@ -3,7 +3,7 @@
 Adaptive learning platform. Current stage: **5, diagnostic engine**.
 
 ## Requirements
-Git, and Docker with Docker Compose v2 .
+Git, and Docker with Docker Compose v2.
 
 ## Start
     cp .env.example .env        # then set DB_PASSWORD and JWT_SECRET
@@ -56,16 +56,29 @@ Sample questions for the distributive property are in `backend/app/question_data
 ## Diagnostic assessment
 A student starts a diagnostic from a skill page ("Check what I know"). NEXUS assesses that skill and every skill it depends on, prerequisites first.
 
-- **3 questions per skill to start.** If all 3 are right or all 3 are wrong, the skill is settled.
-- **Mixed results mean more investigation:** up to **5 questions per skill**, stopping early once the result can no longer change.
-- **Levels:** 80% or more correct is "demonstrated", 40% or less is "needs attention", in between is "developing".
-- **Follow-up question:** when 2 or more wrong answers in a skill point to the same misconception family, a simpler confirmation question is added (it does not count towards the 3 to 5). A correct answer suggests the difficulty is with algebraic expressions. A wrong answer suggests it starts earlier.
+- **3 initial questions per skill.** If all 3 are right or all 3 are wrong, the skill is settled.
+- **At most 5 questions per skill in total, follow-ups included.** Each skill has 2 follow-up questions, each confirming one family of misconceptions. A wrong answer that points to a family gets that family's follow-up. The follow-up is simpler and covers the same idea. If it is also missed, the misconception is reported. If it is answered correctly, the earlier mistake is treated as a slip and nothing is reported. Two wrong answers in the same family are reported on their own.
+- **Mixed results** on a skill that has extra regular questions (the distributive property has 5) ask more of them, up to the maximum, stopping early once the result cannot change.
+- **Levels** use the initial questions only: 80% or more correct is "demonstrated", 40% or less is "needs attention", in between is "developing".
 - **Not assessed:** a skill with fewer than 3 diagnostic questions is reported as "not assessed". NEXUS never guesses.
 - Students do not see whether answers are right until the results page. Questions and their order are fixed when the assessment starts. Unfinished assessments can be resumed.
 
-The numbers are settings, with these defaults: `DIAGNOSTIC_INITIAL_QUESTIONS=3`, `DIAGNOSTIC_MAX_QUESTIONS=5`, `DIAGNOSTIC_DEMONSTRATED_ACCURACY=0.8`, `DIAGNOSTIC_ATTENTION_ACCURACY=0.4`, `DIAGNOSTIC_MISCONCEPTION_TRIGGER=2`. An assessment keeps the values it started with.
+The numbers are settings: `DIAGNOSTIC_INITIAL_QUESTIONS=3`, `DIAGNOSTIC_MAX_QUESTIONS=5`, `DIAGNOSTIC_DEMONSTRATED_ACCURACY=0.8`, `DIAGNOSTIC_ATTENTION_ACCURACY=0.4`, `DIAGNOSTIC_MISCONCEPTION_TRIGGER=2` (wrong answers in a family before it is reported, counting the follow-up) and `DIAGNOSTIC_FOLLOWUP_TRIGGER=1` (wrong answers in a family before its follow-up is asked). An assessment keeps the values it started with.
 
-Each skill needs at least 3 questions (ideally 5, plus a confirmation question for each misconception family you want to confirm) before it can be assessed. Only the distributive property has questions so far.
+## The question bank
+All seven skills of the initial mathematics chain have questions, in `backend/app/question_bank/` (one file per skill, a draft for teacher review):
+
+| Skill | Requires |
+|---|---|
+| `integer_operations` | none |
+| `fraction_operations` | integer operations |
+| `combining_like_terms` | integer operations |
+| `distributive_property` | integer operations |
+| `inverse_operations` | integer operations |
+| `linear_equations` | combining like terms, inverse operations |
+| `multi_step_equations` | distributive property, linear equations |
+
+Each skill has 3 initial questions, 2 follow-ups, an explanation of the correct answer, a hint, a difficulty (1 to 5) and, for every wrong answer, one misconception ID and a feedback sentence for the student. Tests enforce these rules (for example: the wrong answers of a question signal three different misconceptions, and each follow-up's family can be signalled by at least two initial questions). The seed makes the skills and prerequisites match `curriculum_data.py`, so re-running it also repairs older databases.
 
 ## Database changes
 Migrations run when the API starts. After changing models:
