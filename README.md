@@ -1,9 +1,9 @@
 # NEXUS
 
-Adaptive learning platform. Current stage: **5, diagnostic engine**.
+Adaptive learning platform. Current stage: **6, learning paths**.
 
 ## Requirements
-Git, and Docker with Docker Compose v2.
+Git, and Docker with Docker Compose v2 (Docker Desktop on Windows or macOS).
 
 ## Start
     cp .env.example .env        # then set DB_PASSWORD and JWT_SECRET
@@ -64,6 +64,18 @@ A student starts a diagnostic from a skill page ("Check what I know"). NEXUS ass
 - Students do not see whether answers are right until the results page. Questions and their order are fixed when the assessment starts. Unfinished assessments can be resumed.
 
 The numbers are settings: `DIAGNOSTIC_INITIAL_QUESTIONS=3`, `DIAGNOSTIC_MAX_QUESTIONS=5`, `DIAGNOSTIC_DEMONSTRATED_ACCURACY=0.8`, `DIAGNOSTIC_ATTENTION_ACCURACY=0.4`, `DIAGNOSTIC_MISCONCEPTION_TRIGGER=2` (wrong answers in a family before it is reported, counting the follow-up) and `DIAGNOSTIC_FOLLOWUP_TRIGGER=1` (wrong answers in a family before its follow-up is asked). An assessment keeps the values it started with.
+
+## Learning paths and recommendations
+`GET /api/v1/learning-paths/{skill_id}` builds the signed-in student's own path to a skill, from their completed diagnostics. There is no way to ask for another student's path.
+
+- The path lists the skill and everything it depends on, in the order to learn them. Each step shows what the evidence says (understanding shown, developing, needs attention or not assessed), why, and what blocks it.
+- **A skill opens only when all of its direct prerequisites show understanding.** Skills that do not meet this are locked, and are never recommended.
+- **Skills already understood are never repeated.**
+- **The next step** is the skill that can be studied now with the biggest gap (needs attention, then developing, then not yet checked), earliest in the learning order first. If nothing has been checked yet, the first step is to check what the student knows.
+- **Activities** for the next step (`GET /api/v1/skills/{id}/recommendations`) are tailored: a skill that needs attention gets a lesson and targeted practice, with the specific misconceptions in words and a starting point based on the follow-up question. A developing skill gets practice only.
+- **The newest assessment of a skill wins.** A newer check that could not assess a skill never erases what an older one showed.
+- The same evidence always gives the same path. A circular prerequisite in the data is refused (HTTP 409) instead of looping.
+- `GET /api/v1/diagnostics/{id}/result` now also lists, for each skill, the wrong answers that point to a misconception.
 
 ## The question bank
 All seven skills of the initial mathematics chain have questions, in `backend/app/question_bank/` (one file per skill, a draft for teacher review):
