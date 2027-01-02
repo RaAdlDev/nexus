@@ -13,10 +13,20 @@ interface Props {
   busy: boolean;
   serverError: string | null;
   onSubmit: (answer: Answer) => void;
+  submitLabel?: string;
+  busyLabel?: string;
 }
 
-
-export default function QuestionCard({ question, saved, busy, serverError, onSubmit }: Props) {
+/** Remount with key={question.id} so each question starts with its own state. */
+export default function QuestionCard({
+  question,
+  saved,
+  busy,
+  serverError,
+  onSubmit,
+  submitLabel = "Check answer",
+  busyLabel = "Checking…",
+}: Props) {
   const [option, setOption] = useState<string | null>(saved?.answer.option_id ?? null);
   const [value, setValue] = useState(saved?.answer.value ?? "");
   const [unit, setUnit] = useState(saved?.answer.unit ?? "");
@@ -59,11 +69,11 @@ export default function QuestionCard({ question, saved, busy, serverError, onSub
         />
       )}
 
-      {!check && <button onClick={submit} disabled={busy}>{busy ? "Checking…" : "Check answer"}</button>}
+      {!check && <button onClick={submit} disabled={busy}>{busy ? busyLabel : submitLabel}</button>}
       {(problem || serverError) && <p role="alert">{problem || serverError}</p>}
 
       {check && (
-        <section aria-live="polite">
+        <section className="result" data-correct={check.is_correct} aria-live="polite">
           <h2>{check.is_correct ? "Correct" : "Not quite"}</h2>
           {check.message && <p>{check.message}</p>}
           {check.feedback && (

@@ -39,7 +39,7 @@ export default function StatusPage() {
           <dd className={db}>{label[db]}</dd>
         </div>
       </dl>
-      <button onClick={() => void check()} disabled={api === "checking" || db === "checking"}>
+      <button className="secondary" onClick={() => void check()} disabled={api === "checking" || db === "checking"}>
         Check again
       </button>
     </>

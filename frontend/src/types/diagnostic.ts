@@ -34,6 +34,7 @@ export interface SkillResult {
     descriptions: string[];
     follow_up: { question_id: string; is_correct: boolean; finding: "expression_specific" | "basic_difficulty" } | null;
   }[];
+  evidence?: { question_id: string; prompt: string; answer: string; codes: string[]; is_follow_up: boolean }[];
 }
 
 export interface DiagnosticResult {
